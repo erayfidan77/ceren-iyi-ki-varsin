@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceren'e... 🌹</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink: #ff4d6d;
+            --soft-pink: #ffccd5;
+            --bg-pink: #fff0f5;
+        }
+        body {
+            height: 100vh;
+            background-color: var(--bg-pink);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden; /* Taşan çiçekleri gizle */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- DOLU DOLU ARKA PLAN ANİMASYONU --- */
+        .floating-garden {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Tıklamayı engellemesin */
+            z-index: 1;
+        }
+        .flower {
+            position: absolute;
+            bottom: -10vh;
+            font-size: 30px;
+            opacity: 0.7;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+        /* Çiçeklerin rastgele dağılımı */
+        .f1 { left: 5%; animation-duration: 15s; animation-delay: 0s; font-size: 35px; }
+        .f2 { left: 15%; animation-duration: 23s; animation-delay: 2s; font-size: 25px; filter: blur(1px); }
+        .f3 { left: 25%; animation-duration: 18s; animation-delay: 5s; }
+        .f4 { left: 35%; animation-duration: 20s; animation-delay: 1s; font-size: 40px; }
+        .f5 { left: 45%; animation-duration: 17s; animation-delay: 3s; filter: blur(2px); opacity: 0.5; }
+        .f6 { left: 55%; animation-duration: 25s; animation-delay: 7s; font-size: 28px; }
+        .f7 { left: 65%; animation-duration: 19s; animation-delay: 4s; }
+        .f8 { left: 75%; animation-duration: 22s; animation-delay: 6s; font-size: 45px; filter: blur(1px); }
+        .f9 { left: 85%; animation-duration: 16s; animation-delay: 2s; }
+        .f10 { left: 95%; animation-duration: 24s; animation-delay: 0s; font-size: 32px; }
+        /* Ekstra doluluk için ikinci katman */
+        .f11 { left: 2%; animation-duration: 28s; animation-delay: 10s; font-size: 20px; }
+        .f12 { left: 90%; animation-duration: 30s; animation-delay: 12s; font-size: 22px; }
+
+
+        /* --- BÜYÜTÜLMÜŞ MEKTUP ZARFI --- */
+        .main-content {
+            position: relative;
+            z-index: 10; /* Çiçeklerin önünde dursun */
+        }
+        .envelope-wrapper {
+            cursor: pointer;
+            transition: 0.5s;
+            transform: scale(1.5); /* ZARFI KOMPLE BÜYÜTTÜK BURADAN */
+        }
+        .envelope {
+            position: relative;
+            width: 240px; /* Genişlik arttı */
+            height: 160px; /* Yükseklik arttı */
+            background-color: var(--pink);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        /* Zarfın kapağı */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 120px solid transparent; /* Genişliğin yarısı */
+            border-right: 120px solid transparent;
+            border-top: 110px solid #ff758f;
+            transition: 0.6s transform ease-in-out;
+            transform-origin: top;
+            z-index: 12;
+        }
+        /* Zarfın içi (gövdesi) */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 120px solid var(--soft-pink);
+            border-right: 120px solid var(--soft-pink);
+            border-bottom: 80px solid transparent;
+            border-top: 80px solid transparent;
+             z-index: 11;
+             border-radius: 0 0 10px 10px;
+        }
+
+        /* Açılma Animasyonu */
+        .envelope.open::before {
+            transform: rotateX(180deg);
+            z-index: 9; /* Açılınca arkaya geçsin */
+        }
+
+        /* --- MESAJ KUTUSU --- */
+        #message-card {
+            display: none;
+            position: relative;
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95); /* Hafif şeffaf beyaz */
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(214, 51, 132, 0.3);
+            text-align: center;
+            z-index: 20;
+            border: 3px solid var(--soft-pink);
+        }
+        h2 { color: #c9184a; font-size: 28px; margin-bottom: 15px; font-weight: bold;}
+        p { color: #590d22; font-size: 20px; line-height: 1.6; }
+        
+        .hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #d63384;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px white;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<div class="floating-garden">
+    <span class="flower f1">🌹</span> <span class="flower f2">🌸</span>
+    <span class="flower f3">🌷</span> <span class="flower f4">🌿</span>
+    <span class="flower f5">🌹</span> <span class="flower f6">✨</span>
+    <span class="flower f7">🌸</span> <span class="flower f8">🌷</span>
+    <span class="flower f9">🌹</span> <span class="flower f10">💖</span>
+    <span class="flower f11">🌿</span> <span class="flower f12">🌸</span>
+</div>
+
+<div class="main-content">
+    <div class="envelope-wrapper" id="wrapper" onclick="openLetter()">
+        <div class="envelope" id="envelope">
+            <div class="hint">Ceren'e Özel... Tıkla ✨</div>
+        </div>
+    </div>
+
+    <div id="message-card">
+        <h2>Ceren iyi ki varsın,</h2>
+        <p>Yüzündeki gülümseme hiç eksik olmasın :)</p>
+        <div style="font-size: 40px; margin-top: 20px;">🌹🌸💖🌷</div>
+    </div>
+</div>
+
+<script>
+    function openLetter() {
+        const envelope = document.getElementById('envelope');
+        const wrapper = document.getElementById('wrapper');
+        const card = document.getElementById('message-card');
+
+        // Zarfı aç
+        envelope.classList.add('open');
+        document.querySelector('.hint').style.display = 'none';
+        
+        // Biraz bekle sonra zarfı gizle, mesajı göster
+        setTimeout(() => {
+            wrapper.style.display = 'none';
+            card.style.display = 'block';
+            // Kart açılırken bir kez de patlama efekti yapalım
+            startExplosion();
+        }, 800);
+    }
+
+    function startExplosion() {
+        // Sadece açılışta bir kere sağlam patlasın
+        confetti({
+            particleCount: 150,
+            spread: 100,
+            origin: { y: 0.6 },
+            colors: ['#ff4d6d', '#d63384', '#ffffff'],
+            shapes: [confetti.shapeFromText({ text: '🌹' }), confetti.shapeFromText({ text: '🌸' })],
+            scalar: 1.5
+        });
+    }
+</script>
+
+</body>
+</html>
